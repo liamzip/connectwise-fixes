@@ -128,6 +128,14 @@ try {
       .cwf-swatch-none {
         background: linear-gradient(to top right, #fff 45%, #d32f2f 45%, #d32f2f 55%, #fff 55%);
       }
+      .cwf-cal-increment {
+        display: inline-flex; align-items: center; gap: 4px; margin-right: 10px;
+        font: 12px roboto, "Segoe UI", Arial, sans-serif; color: #424242; white-space: nowrap; vertical-align: middle;
+      }
+      .cwf-cal-increment select { font: inherit; padding: 0 2px; height: 20px; cursor: pointer; }
+      html.cwf-cal-15 .gwt-cal .time-interval-1,
+      html.cwf-cal-15 .gwt-cal .time-interval-3 { border-top: 1px dotted #e0e0e0; box-sizing: border-box; }
+      html.cwf-cal-60 .gwt-cal .time-interval-2 { border-top-color: transparent !important; }
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -706,11 +714,115 @@ try {
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // Calendar increments: per-page dropdown that rescales ConnectWise's day/week time grid.
+  // page-hook.js does the actual rescaling inside the page; this side owns the UI and settings.
+  // ---------------------------------------------------------------------------
+
+  const CAL_CONTROL_CLASS = "cwf-cal-increment";
+  let lastSentCalendarPx = null;
+
+  function calendarPage() {
+    return CWF.calendarPageKey(location.href) || "default";
+  }
+
+  function calendarIncrement() {
+    if (!settings.enableCalendarIncrements) return CWF.DEFAULT_CALENDAR_INCREMENT;
+    const value = Number((settings.calendarIncrements || {})[calendarPage()]);
+    return CWF.CALENDAR_INCREMENTS[value] ? value : CWF.DEFAULT_CALENDAR_INCREMENT;
+  }
+
+  function findCalendarViewButton(label) {
+    return Array.from(document.querySelectorAll("div, span, td, a, button")).find(
+      (el) => el.childElementCount === 0 && el.offsetParent !== null && el.textContent.trim() === label
+    );
+  }
+
+  function buildCalendarControl(tagName) {
+    const wrap = document.createElement(tagName);
+    wrap.className = CAL_CONTROL_CLASS;
+    wrap.title = "ConnectWise Fixes: calendar time increment";
+    const label = document.createElement("span");
+    label.textContent = "Slots:";
+    const select = document.createElement("select");
+    Object.keys(CWF.CALENDAR_INCREMENTS).forEach((minutes) => {
+      const option = document.createElement("option");
+      option.value = minutes;
+      option.textContent = minutes === "60" ? "1 hour" : `${minutes} min`;
+      select.appendChild(option);
+    });
+    ["mousedown", "mouseup", "click", "keydown"].forEach((type) =>
+      select.addEventListener(type, (event) => event.stopPropagation())
+    );
+    select.addEventListener("change", () => {
+      const calendarIncrements = { ...(settings.calendarIncrements || {}), [calendarPage()]: Number(select.value) };
+      settings.calendarIncrements = calendarIncrements;
+      chrome.storage.sync.set({ calendarIncrements });
+      applyCalendarIncrement();
+    });
+    wrap.append(label, select);
+    return wrap;
+  }
+
+  function renderCalendarControl(increment) {
+    const existing = document.querySelector(`.${CAL_CONTROL_CLASS}`);
+    const hasTimeGrid = !!document.querySelector(".gwt-cal .hour-label");
+    if (existing && hasTimeGrid && settings.enableCalendarIncrements && existing.nextElementSibling) {
+      const select = existing.querySelector("select");
+      if (select.value !== String(increment)) select.value = String(increment);
+      return;
+    }
+    const dayButton = settings.enableCalendarIncrements && hasTimeGrid && findCalendarViewButton("Day");
+    if (!dayButton) {
+      if (existing) existing.remove();
+      return;
+    }
+    let anchor = dayButton;
+    while (anchor.parentElement && anchor.parentElement.childElementCount === 1 && anchor.parentElement !== document.body) {
+      anchor = anchor.parentElement;
+    }
+    let control = existing;
+    if (!control || control.nextElementSibling !== anchor) {
+      if (control) control.remove();
+      injectStyles();
+      control = buildCalendarControl(anchor.tagName === "TD" ? "td" : "span");
+      anchor.parentElement.insertBefore(control, anchor);
+    }
+    const select = control.querySelector("select");
+    if (select.value !== String(increment)) select.value = String(increment);
+  }
+
+  function applyCalendarIncrement() {
+    const increment = calendarIncrement();
+    const root = document.documentElement;
+    root.classList.toggle("cwf-cal-15", increment === 15);
+    root.classList.toggle("cwf-cal-60", increment === 60);
+    const px = CWF.CALENDAR_INCREMENTS[increment];
+    if (px !== lastSentCalendarPx) {
+      lastSentCalendarPx = px;
+      window.dispatchEvent(new CustomEvent("cwf:calendar-px", { detail: px }));
+    }
+    if (document.querySelector(".gwt-cal") || document.querySelector(`.${CAL_CONTROL_CLASS}`)) {
+      renderCalendarControl(increment);
+    }
+  }
+
+  let calendarWorkScheduled = false;
+  function scheduleCalendarWork() {
+    if (calendarWorkScheduled) return;
+    calendarWorkScheduled = true;
+    requestAnimationFrame(() => {
+      calendarWorkScheduled = false;
+      applyCalendarIncrement();
+    });
+  }
+
   function runPageChecks() {
     detectTicketChange();
     renameTabIfElementExists();
     clickAllNotesTabIfNeeded();
     scheduleQuickLinkWork();
+    scheduleCalendarWork();
   }
 
   // Run the checks when the page loads

@@ -51,6 +51,21 @@
       height: 14px;
       margin-top: 8px;
     }
+    .increment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 0 0 8px 24px;
+      font-size: 12px;
+    }
+    .increment-list label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .increment-list select {
+      font-size: 12px;
+    }
     .footer {
       margin-top: 8px;
       padding-top: 8px;
@@ -253,6 +268,15 @@
       <span class="setting-desc">Adds your links to the ConnectWise sidebar and an "Add 1-Click Link" right-click option.</span>
     </span>
   </label>
+
+  <label class="setting">
+    <input type="checkbox" id="enableCalendarIncrements" />
+    <span class="setting-text">
+      <span class="setting-title">Calendar time increments</span>
+      <span class="setting-desc">Adds a "Slots" dropdown to day/week calendars to show 15-minute, 30-minute, or 1-hour rows.</span>
+    </span>
+  </label>
+  <div id="calendarIncrementList" class="increment-list"></div>
 
   <div id="status"></div>
 

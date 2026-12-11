@@ -5,7 +5,21 @@
     enableMiddleClick: true,
     enableAutoAllTab: false,
     enableQuickLinks: true,
+    enableCalendarIncrements: true,
+    calendarIncrements: {}, // { DispatchSchedule: 15, CalendarSchedule: 60, ... } minutes per slot
   };
+
+  // Calendar slot sizes offered in the dropdown, mapped to gwt-cal pixels per 15-minute
+  // interval. 30 is ConnectWise's native layout (10px).
+  const CALENDAR_INCREMENTS = { 15: 20, 30: 10, 60: 5 };
+  const DEFAULT_CALENDAR_INCREMENT = 30;
+  // Calendar pages, keyed by the screen name ConnectWise appends to the URL hash ("...??DispatchSchedule")
+  const CALENDAR_PAGES = { DispatchSchedule: "Dispatch Portal", CalendarSchedule: "My Calendar" };
+
+  function calendarPageKey(href) {
+    const match = /\?\?([A-Za-z]+)$/.exec(String(href).split("#")[1] || "");
+    return match ? match[1] : null;
+  }
 
   // Stored in chrome.storage.local (hash URLs are long and would hit sync quotas)
   const LOCAL_DEFAULTS = {
@@ -123,6 +137,10 @@
     PINNED_NATIVE,
     ICONS,
     HIGHLIGHT_COLORS,
+    CALENDAR_INCREMENTS,
+    DEFAULT_CALENDAR_INCREMENT,
+    CALENDAR_PAGES,
+    calendarPageKey,
     linkKey,
     nativeKey,
     guessIcon,

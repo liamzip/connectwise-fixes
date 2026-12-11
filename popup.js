@@ -5,6 +5,7 @@ const checkboxes = {
   enableMiddleClick: document.getElementById("enableMiddleClick"),
   enableAutoAllTab: document.getElementById("enableAutoAllTab"),
   enableQuickLinks: document.getElementById("enableQuickLinks"),
+  enableCalendarIncrements: document.getElementById("enableCalendarIncrements"),
 };
 
 const statusEl = document.getElementById("status");
@@ -31,6 +32,42 @@ for (const key in checkboxes) {
     chrome.storage.sync.set({ [key]: checkboxes[key].checked }, showSaved);
   });
 }
+
+// Per-calendar time increments (also changeable from the "Slots" dropdown on the calendar itself)
+const incrementList = document.getElementById("calendarIncrementList");
+const incrementSelects = {};
+Object.entries(CWF.CALENDAR_PAGES).forEach(([page, name]) => {
+  const label = document.createElement("label");
+  const text = document.createElement("span");
+  text.textContent = name;
+  const select = document.createElement("select");
+  Object.keys(CWF.CALENDAR_INCREMENTS).forEach((minutes) => {
+    const option = document.createElement("option");
+    option.value = minutes;
+    option.textContent = minutes === "60" ? "1 hour" : `${minutes} min`;
+    select.appendChild(option);
+  });
+  select.addEventListener("change", () => {
+    chrome.storage.sync.get({ calendarIncrements: {} }, (items) => {
+      const calendarIncrements = { ...items.calendarIncrements, [page]: Number(select.value) };
+      chrome.storage.sync.set({ calendarIncrements }, showSaved);
+    });
+  });
+  incrementSelects[page] = select;
+  label.append(text, select);
+  incrementList.appendChild(label);
+});
+
+function renderIncrements(calendarIncrements) {
+  for (const page in incrementSelects) {
+    incrementSelects[page].value = String((calendarIncrements || {})[page] || CWF.DEFAULT_CALENDAR_INCREMENT);
+  }
+}
+
+chrome.storage.sync.get({ calendarIncrements: {} }, (items) => renderIncrements(items.calendarIncrements));
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "sync" && changes.calendarIncrements) renderIncrements(changes.calendarIncrements.newValue);
+});
 
 // ---------------------------------------------------------------------------
 // 1-Click Links + sidebar order
