@@ -1,6 +1,6 @@
 # ConnectWise Fixes
 
-A Chrome/Edge extension that adds quality-of-life fixes to the ConnectWise PSA portal (`na.myconnectwise.net`).
+A Chrome/Edge/Firefox extension that adds quality-of-life fixes to the ConnectWise PSA portal (`na.myconnectwise.net`).
 
 ## Features
 
@@ -20,18 +20,44 @@ Each feature can be toggled independently from the settings popup, which also li
 - **Popup editor (✎):** change a link's name, URL, icon, and highlight color. Remove it with ✕.
 - **Reorder:** drag sidebar items (yours and ConnectWise's own) directly in the sidebar, or drag/use ▲▼ in the popup. **Reset order** restores ConnectWise's order with your links after Finance. *System* always stays at the bottom.
 - Links added from a sidebar flyout switch screens instantly by replaying that menu click. Other links open their saved URL, which reloads the page. Re-adding an older link from its flyout upgrades it to the instant behaviour.
-- Links are stored locally in the browser (`chrome.storage.local`) and keep working across ConnectWise version upgrades (e.g. `/v2025_1/` → `/v2025_2/`).
+- Links are stored locally in the browser (`storage.local`) and keep working across ConnectWise version upgrades (e.g. `/v2025_1/` → `/v2025_2/`).
 
 ## Installation
 
-Requires Chrome or Edge 111 or newer.
+The same folder works in Chrome, Edge, and Firefox. No build step is needed.
+
+### Chrome / Edge
+
+Requires Chrome or Edge 121 or newer.
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
 3. Click **Load unpacked** and select the `connectwise-fixes` folder.
 4. Confirm the extension shows as enabled.
 
+Chrome may show a warning about `browser_specific_settings` or `background.scripts`. These keys are for Firefox and are safely ignored.
+
 **Updating:** after pulling changes, click **Reload** on the extension in `chrome://extensions` / `edge://extensions`, then refresh any open ConnectWise tabs.
+
+### Firefox
+
+Requires Firefox 128 or newer.
+
+**Temporary install (for testing):**
+
+1. Download or clone this repository.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…** and select the `manifest.json` file in the `connectwise-fixes` folder.
+4. Open ConnectWise and confirm the extension works. If Firefox shows a permissions prompt or a badge on the extension icon, allow access to `na.myconnectwise.net`.
+
+Temporary add-ons are removed when Firefox restarts. To update, click **Reload** on the extension in `about:debugging`, then refresh any open ConnectWise tabs.
+
+**Permanent install:** regular Firefox only installs signed add-ons. You can:
+
+- Sign it yourself (unlisted) through [addons.mozilla.org](https://addons.mozilla.org/developers/). Zip the folder contents with `manifest.json` at the root, or run `npx web-ext sign --channel=unlisted`. Then install the signed `.xpi` from `about:addons` → ⚙ → **Install Add-on From File…**.
+- Or use Firefox Developer Edition/Nightly. Set `xpinstall.signatures.required` to `false` in `about:config` and install an unsigned `.xpi` (for example, from `npx web-ext build`).
+
+**Development tip:** `npx web-ext run` launches Firefox with the extension loaded and reloads it on file changes. `npx web-ext lint` checks the manifest.
 
 ## Usage
 
@@ -45,7 +71,7 @@ Requires Chrome or Edge 111 or newer.
 ```
 connectwise-fixes/
 ├── manifest.json      # Extension configuration
-├── background.js      # Background service worker
+├── background.js      # Background script (service worker in Chrome, event page in Firefox)
 ├── shared.js          # Settings defaults, icons, highlight colors, link ordering helpers
 ├── content.js         # Runs on ConnectWise pages
 ├── page-hook.js       # Page-world hook that captures "Open in New Tab" URLs

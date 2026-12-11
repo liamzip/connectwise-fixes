@@ -15,7 +15,13 @@ function finishCapture(url) {
 }
 
 function isUsableUrl(url) {
-  return !!url && url !== "about:blank" && !url.startsWith("chrome://newtab");
+  return (
+    !!url &&
+    url !== "about:blank" &&
+    !url.startsWith("chrome://newtab") &&
+    url !== "about:newtab" &&
+    url !== "about:home"
+  );
 }
 
 chrome.tabs.onCreated.addListener((tab) => {
@@ -23,6 +29,7 @@ chrome.tabs.onCreated.addListener((tab) => {
   if (tab.openerTabId !== pendingCapture.openerTabId) return;
 
   const capture = pendingCapture;
+  // pendingUrl is Chrome-only; Firefox reports the real URL later via onUpdated
   const initialUrl = tab.pendingUrl || tab.url;
   if (capture.done) {
     chrome.tabs.remove(tab.id);
