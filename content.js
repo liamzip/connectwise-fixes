@@ -90,7 +90,7 @@ try {
     const style = document.createElement("style");
     style.id = "cwf-styles";
     style.textContent = `
-      .${QUICK_LINK_CLASS} { cursor: pointer; }
+      .${QUICK_LINK_CLASS} { cursor: pointer; align-self: stretch; justify-self: stretch; box-sizing: border-box; }
       .${QUICK_LINK_CLASS} .gwt-Label {
         overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2;
         -webkit-box-orient: vertical; word-break: break-word;
@@ -519,6 +519,13 @@ try {
     }
 
     attachDragHandlers(container);
+
+    // Make links span the full sidebar width so the highlight bar sits at the edge
+    container.querySelectorAll(`:scope > .${QUICK_LINK_CLASS}`).forEach((el) => {
+      const display = getComputedStyle(el).display;
+      if (display === "inline-block") el.style.display = "block";
+      else if (display === "inline-flex") el.style.display = "flex";
+    });
   }
 
   // Remember what was right-clicked so the captured link gets a sensible name
