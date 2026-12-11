@@ -5,7 +5,7 @@
   <style>
     body {
       font-family: -apple-system, "Segoe UI", Arial, sans-serif;
-      width: 280px;
+      width: 340px;
       margin: 0;
       padding: 12px 16px 16px;
       color: #1f1f1f;
@@ -64,6 +64,158 @@
     .footer a:hover {
       text-decoration: underline;
     }
+    h2 {
+      font-size: 13px;
+      margin: 12px 0 2px;
+      padding-top: 10px;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    h2 button.link {
+      font-size: 11px;
+      font-weight: normal;
+    }
+    p.hint {
+      font-size: 11px;
+      color: #666;
+      margin: 0 0 6px;
+    }
+    #linkList {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #e3e3e3;
+      border-radius: 4px;
+    }
+    #linkList li {
+      border-top: 1px solid #f0f0f0;
+      background: #fff;
+    }
+    #linkList li:first-child {
+      border-top: none;
+    }
+    #linkList li.native .item-name {
+      color: #666;
+    }
+    #linkList li.dragging {
+      opacity: 0.4;
+    }
+    #linkList li.drop-before {
+      box-shadow: inset 0 2px 0 #1a73e8;
+    }
+    #linkList li.drop-after {
+      box-shadow: inset 0 -2px 0 #1a73e8;
+    }
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+    .handle {
+      cursor: grab;
+      color: #aaa;
+      user-select: none;
+    }
+    .item-row svg {
+      width: 16px;
+      height: 16px;
+      fill: #444;
+      flex: none;
+    }
+    .item-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tag {
+      font-size: 10px;
+      color: #888;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      padding: 0 3px;
+    }
+    .icon-btn {
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 1px 3px;
+      font-size: 12px;
+      color: #555;
+      border-radius: 3px;
+    }
+    .icon-btn:hover:not(:disabled) {
+      background: #eee;
+    }
+    .icon-btn:disabled {
+      color: #ccc;
+      cursor: default;
+    }
+    .icon-btn.danger:hover {
+      color: #c62828;
+    }
+    .editor {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 8px 8px;
+      font-size: 11px;
+      background: #fafafa;
+    }
+    .editor input,
+    .editor select {
+      font: inherit;
+      font-size: 12px;
+      padding: 3px 4px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .editor .buttons {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    button.primary,
+    button.secondary {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #1a73e8;
+      color: #fff;
+      border: 1px solid #1a73e8;
+    }
+    button.secondary {
+      background: #fff;
+      color: #333;
+      border: 1px solid #ccc;
+    }
+    button.link {
+      border: none;
+      background: none;
+      color: #1a73e8;
+      cursor: pointer;
+      padding: 0;
+      font-size: 12px;
+    }
+    .add-row {
+      margin-top: 6px;
+      display: flex;
+      gap: 12px;
+    }
+    #addEditor {
+      margin-top: 6px;
+      border: 1px solid #e3e3e3;
+      border-radius: 4px;
+    }
   </style>
 </head>
 <body>
@@ -94,12 +246,34 @@
     </span>
   </label>
 
+  <label class="setting">
+    <input type="checkbox" id="enableQuickLinks" />
+    <span class="setting-text">
+      <span class="setting-title">1-Click sidebar links</span>
+      <span class="setting-desc">Adds your links to the ConnectWise sidebar and an "Add 1-Click Link" right-click option.</span>
+    </span>
+  </label>
+
   <div id="status"></div>
+
+  <h2>
+    <span>Sidebar links &amp; order</span>
+    <button type="button" class="link" id="resetOrder" title="Restore ConnectWise's order with your links after Finance">Reset order</button>
+  </h2>
+  <p class="hint">Drag to reorder (or use the arrows). You can also drag items directly in the ConnectWise sidebar.</p>
+  <ul id="linkList"></ul>
+  <p class="hint" id="nativeHint" hidden>Open ConnectWise once to load its built-in sidebar items here.</p>
+  <div class="add-row">
+    <button type="button" class="link" id="addLink">+ Add link</button>
+    <button type="button" class="link" id="addCurrent">+ Add current page</button>
+  </div>
+  <div id="addEditor" hidden></div>
 
   <div class="footer">
     <a href="https://github.com/liamzip/connectwise-fixes" target="_blank" rel="noopener">View on GitHub</a>
   </div>
 
+  <script src="shared.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

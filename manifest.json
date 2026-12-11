@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Connectwise Fixes",
-  "version": "1.0",
-  "description": "Automates opening tickets in a new tab and switching back.",
+  "version": "1.1",
+  "description": "Quality-of-life fixes for ConnectWise: tab titles, middle-click, auto All tab, and 1-Click sidebar links.",
   "permissions": ["tabs", "activeTab", "scripting", "storage"],
   "host_permissions": ["*://na.myconnectwise.net/*"],
   "background": {
@@ -11,7 +11,13 @@
   "content_scripts": [
     {
       "matches": ["*://na.myconnectwise.net/*"],
-      "js": ["content.js"]
+      "js": ["page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["*://na.myconnectwise.net/*"],
+      "js": ["shared.js", "content.js"]
     }
   ],
   "action": {
